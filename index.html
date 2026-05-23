@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>NEON.PORTFOLIO // Interactive City</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Audiowide&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+<div id="loading">
+  <span>INITIALIZING CITY</span><span class="dot">.</span><span class="dot">.</span><span class="dot">.</span>
+</div>
+
+<div id="title-screen">
+  <div class="title-bracket">SYSTEM ONLINE // BUILD 2026.5</div>
+  <div id="title-main">NEON<span>.</span>PORTFOLIO</div>
+  <div id="title-sub">INTERACTIVE 3D PORTFOLIO CITY</div>
+  <div id="title-tag">a walkable portfolio · drive · explore · discover</div>
+  <button id="enter-btn">ENTER CITY</button>
+  <div id="title-controls">
+    <span>WASD</span> MOVE &nbsp; · &nbsp; <span>MOUSE</span> LOOK &nbsp; · &nbsp; <span>SHIFT</span> SPRINT &nbsp; · &nbsp; <span>E</span> INTERACT &nbsp; · &nbsp; <span>F</span> MOUNT BIKE
+  </div>
+</div>
+
+<div id="hud">
+  <div class="hud-corner tl">
+    <div id="zone-name">CENTRAL PLAZA</div>
+    <div id="zone-tag">// SECTOR 00</div>
+  </div>
+  <div id="compass"><div id="compass-strip"></div></div>
+  <div class="hud-corner tr">
+    <b id="speed-num">0</b> &nbsp;UNITS/S<br>
+    <span style="color:#8a9eb8">VELOCITY</span>
+  </div>
+  <div class="hud-corner bl">
+    <div style="color:#8a9eb8; margin-bottom: 4px;">CONTROLS</div>
+    WASD · MOVE<br>
+    MOUSE · LOOK<br>
+    SHIFT · SPRINT<br>
+    E · INTERACT<br>
+    F · BIKE
+  </div>
+  <div class="hud-corner br">
+    <b>NEON.PORTFOLIO</b><br>
+    <span style="color:#8a9eb8">v2026.5 · CYBER NET</span>
+  </div>
+  <div id="prompt"><span class="key">E</span><span id="prompt-text">INTERACT</span></div>
+  <div id="crosshair"></div>
+</div>
+
+<div id="toast"></div>
+
+<div id="modal">
+  <div class="modal-window" id="modal-window">
+    <div class="modal-header">
+      <div>
+        <h2 id="modal-title">TITLE</h2>
+        <div class="tag" id="modal-tag">SECTOR //</div>
+      </div>
+      <button class="modal-close" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <span>// END OF TRANSMISSION</span>
+      <span>PRESS <span>ESC</span> TO CLOSE</span>
+    </div>
+  </div>
+</div>
+
+<div id="touch-controls">
+  <div id="joystick-zone"><div id="joystick-knob"></div></div>
+  <div id="look-zone"></div>
+  <button class="touch-btn" id="btn-interact">E</button>
+  <button class="touch-btn" id="btn-sprint">SPRINT</button>
+  <button class="touch-btn" id="btn-mount">BIKE</button>
+</div>
+
+<!-- Import map: lets ES modules import 'three' without a bundler -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.158.0/build/three.module.js"
+  }
+}
+</script>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
