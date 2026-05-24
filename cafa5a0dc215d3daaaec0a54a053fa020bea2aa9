@@ -1,0 +1,53 @@
+src/main.js
+  cd33681541ff92fc 8,109-110
+skill.md
+  h_9b907d5b46313e 1-27
+src/world.js
+  b9bfb5c2bd831413 143,152,156
+  cd33681541ff92fc 5,564-684
+  h_9b907d5b46313e 82,87-90,93,104,135-142,144-151,153-155
+src/player.js
+  cd33681541ff92fc 13-23,26-28,31-49,51-54,56-70,73,75-77,79-81,83-85,87-89,91-92,96,99,101-107,109-110,113-115,117-119,121-122,126
+src/builders.js
+  cd33681541ff92fc 404-451
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.3.0",
+  "base_commit_sha": "cafa5a0dc215d3daaaec0a54a053fa020bea2aa9",
+  "prompts": {
+    "b9bfb5c2bd831413": {
+      "agent_id": {
+        "tool": "github-copilot",
+        "id": "aea7f1c6-7daf-4f17-89fe-99d522b32358",
+        "model": "copilot/auto"
+      },
+      "human_author": "Yogananda.b",
+      "messages": [],
+      "total_additions": 9,
+      "total_deletions": 0,
+      "accepted_lines": 3,
+      "overriden_lines": 7,
+      "messages_url": "https://usegitai.com/cas/d20a9dc1a63af71e72a5c7c90fc956ae23d90d78a231006d166a1cfbcf956d6f"
+    },
+    "cd33681541ff92fc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5dbdc97a-a69d-40d7-b126-635714c4ab4e",
+        "model": "claude-sonnet-4-6"
+      },
+      "human_author": "Yogananda.b",
+      "messages": [],
+      "total_additions": 485,
+      "total_deletions": 351,
+      "accepted_lines": 265,
+      "overriden_lines": 0,
+      "messages_url": "https://usegitai.com/cas/ac7fc987ffa4bbd43791d02a173c16dd28823d659f2213a7294a42bd58fe41bf"
+    }
+  },
+  "humans": {
+    "h_9b907d5b46313e": {
+      "author": "Yogananda.b"
+    }
+  }
+}
