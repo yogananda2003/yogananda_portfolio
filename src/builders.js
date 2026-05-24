@@ -401,3 +401,51 @@ export function makeInteractivePillar(x, z, color, label, kind, data) {
   pl.position.set(x, 3, z);
   state.scene.add(pl);
 }
+
+/* ──────────────────────────────────────────────────────────────────────
+   ROAD COIN
+   Spinning collectible disc that registers as an interactable.
+   ────────────────────────────────────────────────────────────────────── */
+
+export function makeCoin(color) {
+  const grp = new THREE.Group();
+
+  const discMat = new THREE.MeshBasicMaterial({ color });
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.1, 24), discMat);
+  grp.add(disc);
+
+  const rimMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.04, 8, 24), rimMat);
+  grp.add(rim);
+
+  const faceMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 });
+  const face = new THREE.Mesh(new THREE.CircleGeometry(0.3, 16), faceMat);
+  face.rotation.x = -Math.PI / 2;
+  face.position.y = 0.06;
+  grp.add(face);
+
+  return grp;
+}
+
+export function placeRoadCoin(x, z, color, label, kind, data) {
+  const coin = makeCoin(color);
+  const baseY = 1.0;
+  coin.position.set(x, baseY, z);
+  state.scene.add(coin);
+
+  const phase = (Math.abs(x) + Math.abs(z)) * 0.3;
+  state.tickers.push((dt, t) => {
+    coin.rotation.y = t * 1.8 + phase;
+    coin.position.y = baseY + Math.sin(t * 2.5 + phase) * 0.2;
+  });
+
+  const pl = new THREE.PointLight(color, 0.9, 8);
+  pl.position.set(x, 0.4, z);
+  state.scene.add(pl);
+
+  state.interactables.push({
+    pos: new THREE.Vector3(x, 0, z),
+    radius: 2.5,
+    label, kind, data,
+  });
+}

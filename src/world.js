@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { state } from './state.js';
 import { CONTENT } from '../content.js';
 import {
-  makeBuilding, placeBuilding, makeFloatingPanel, makeInteractivePillar,
+  makeBuilding, placeBuilding, makeFloatingPanel, placeRoadCoin,
   makeRoadTexture, makeTree, makeGrassPatch, makeBush,
   makeVendingKiosk, makePuddle, makeGreenMat,
 } from './builders.js';
@@ -79,12 +79,18 @@ export function buildGround() {
 
 export function buildStreetlights() {
   const positions = [];
+  const sideLines = { x8: [], xM8: [], z8: [], zM8: [] };
   for (let i = -100; i <= 100; i += 20) {
     if (Math.abs(i) > 8) {
       positions.push([8, i]); positions.push([-8, i]);
       positions.push([i, 8]); positions.push([i, -8]);
+      sideLines.x8.push(i);
+      sideLines.xM8.push(i);
+      sideLines.z8.push(i);
+      sideLines.zM8.push(i);
     }
   }
+
   const poleMat = new THREE.MeshStandardMaterial({ color: 0x222a44, metalness: 0.8, roughness: 0.3 });
   const lampMat = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
   const haloMat = new THREE.MeshBasicMaterial({
@@ -95,6 +101,7 @@ export function buildStreetlights() {
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
+
   positions.forEach(([x, z]) => {
     const pole = new THREE.Mesh(new THREE.BoxGeometry(0.3, 6, 0.3), poleMat);
     pole.position.set(x, 3, z);
@@ -124,6 +131,29 @@ export function buildStreetlights() {
     state.tickers.push((dt, t) => {
       shaft.material.opacity = 0.02 + Math.sin(t * 1.7 + x + z) * 0.008;
     });
+  });
+
+  const treeScale = 1.75;
+  const treeLines = [
+    { fixed: 8, values: sideLines.x8, isXFixed: true },
+    { fixed: -8, values: sideLines.xM8, isXFixed: true },
+    { fixed: 8, values: sideLines.z8, isXFixed: false },
+    { fixed: -8, values: sideLines.zM8, isXFixed: false },
+  ];
+
+  treeLines.forEach((line) => {
+    for (let i = 0; i < line.values.length - 1; i++) {
+      const mid = (line.values[i] + line.values[i + 1]) / 2;
+      if (mid === 0) continue;
+      const tree = makeTree();
+      tree.scale.setScalar(treeScale);
+      if (line.isXFixed) {
+        tree.position.set(line.fixed, 0, mid);
+      } else {
+        tree.position.set(mid, 0, line.fixed);
+      }
+      state.scene.add(tree);
+    }
   });
 }
 
@@ -229,9 +259,6 @@ export function buildAboutDistrict() {
   placeBuilding(cx + 18, cz + 18, 8, 42, 8, accent, { windowColor: '#00f0ff', windowDensity: 0.6 });
   placeBuilding(cx, cz, 14, 18, 14, accent, { windowColor: '#00f0ff', windowDensity: 0.4 });
 
-  makeFloatingPanel(cx, 22, cz - 8, 18, 4, '#00f0ff', 'ABOUT');
-  makeInteractivePillar(cx + 18, cz + 26, 0x00f0ff, 'ABOUT', 'about', null);
-
   const treeA = makeTree();
   treeA.position.set(cx - 30, 0, cz - 14);
   state.scene.add(treeA);
@@ -268,7 +295,6 @@ export function buildAboutDistrict() {
 export function buildProjectsDistrict() {
   // Northeast: 5 distinct project buildings
   const cx = 50, cz = -50;
-  makeFloatingPanel(cx, 28, cz - 22, 22, 5, '#b537f2', 'PROJECTS');
 
   const treeD = makeTree();
   treeD.position.set(cx + 12, 0, cz - 32);
@@ -311,10 +337,6 @@ export function buildProjectsDistrict() {
     state.scene.add(beacon);
     state.tickers.push((dt, t) => { beacon.scale.setScalar(1 + Math.sin(t * 3 + p.ox) * 0.3); });
 
-    const data = CONTENT.projects.find(pp => pp.id === p.id);
-    const sx = x + (p.ox < 0 ? 6 : p.ox > 0 ? -6 : 0);
-    const sz = z + (p.oz < 0 ? 7 : p.oz > 0 ? -7 : 6);
-    makeInteractivePillar(sx, sz, p.c, p.id.toUpperCase(), 'project', data);
   });
 }
 
@@ -322,7 +344,6 @@ export function buildExperienceDistrict() {
   // Southwest: gold/orange achievement zone
   const cx = -50, cz = 50;
   const accent = 0xffae00;
-  makeFloatingPanel(cx, 24, cz - 22, 24, 5, '#ffae00', 'EXPERIENCE');
 
   const treeG = makeTree();
   treeG.position.set(cx - 30, 0, cz - 18);
@@ -366,14 +387,12 @@ export function buildExperienceDistrict() {
     });
   }
 
-  makeInteractivePillar(cx + 18, cz - 22, 0xffae00, 'EXPERIENCE', 'experience', null);
 }
 
 export function buildSocialDistrict() {
   // Southeast: hot pink cyberpunk neon
   const cx = 50, cz = 50;
   const accent = 0xff2a8a;
-  makeFloatingPanel(cx, 26, cz - 22, 20, 5, '#ff2a8a', 'CONTACT');
 
   const treeJ = makeTree();
   treeJ.position.set(cx + 24, 0, cz - 18);
@@ -399,22 +418,6 @@ export function buildSocialDistrict() {
   placeBuilding(cx + 12, cz + 14, 14, 28, 8, accent, { windowColor: '#ff2a8a', windowDensity: 0.8 });
   placeBuilding(cx, cz, 8, 36, 8, 0x00f0ff, { windowColor: '#00f0ff', windowDensity: 0.6 });
 
-  // Orbiting social billboards
-  const linkNames = ['LINKEDIN', 'GITHUB', 'EMAIL', 'WEB'];
-  const linkColors = ['#00aaff', '#ffffff', '#ff2a8a', '#39ff8e'];
-  for (let i = 0; i < 4; i++) {
-    const ang = (i / 4) * Math.PI * 2;
-    const px = cx + Math.cos(ang) * 16;
-    const pz = cz + Math.sin(ang) * 16;
-    const panel = makeFloatingPanel(px, 8, pz, 5.5, 1.5, linkColors[i], linkNames[i]);
-    panel.lookAt(cx, 8, cz);
-    panel.rotateY(Math.PI);
-    state.tickers.push((dt, t) => {
-      panel.position.y = 8 + Math.sin(t * 1.5 + i) * 0.4;
-    });
-  }
-
-  makeInteractivePillar(cx - 18, cz - 22, 0xff2a8a, 'CONTACT', 'social', null);
 }
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -557,4 +560,125 @@ export function buildSun() {
   ring.position.copy(sun.position);
   ring.rotation.x = -Math.PI / 3.2;
   state.scene.add(ring);
+}
+
+/* ──────────────────────────────────────────────────────────────────────
+   ROAD COINS
+   One category per road arm, evenly spaced between the plaza and district.
+     North (−Z, x=0) → ABOUT     (cyan)   — one coin per timeline entry
+     East  (+X, z=0) → PROJECTS  (accent) — one coin per project
+     South (+Z, x=0) → EXPERIENCE(gold)   — one coin per experience block
+     West  (−X, z=0) → SOCIAL    (pink)   — one coin per social link
+   ────────────────────────────────────────────────────────────────────── */
+
+/* ──────────────────────────────────────────────────────────────────────
+   DIRECTION SIGNBOARDS
+   Green glowing road signs at each road entry, one per district arm.
+   ────────────────────────────────────────────────────────────────────── */
+
+export function buildDirectionSigns() {
+  function makeSign(x, z, label, rotY) {
+    const grp = new THREE.Group();
+
+    // Streetlight pole = 6 units tall → sign total height = 6 * 0.75 = 4.5 units
+    // Board height 0.72, board top at y=4.5, board center at y=4.14
+    // Pole goes from y=0 to y=3.78 (= 4.14 - 0.36), height=3.78, center=1.89
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x2a3a2a, metalness: 0.75, roughness: 0.4 });
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 3.78, 8), poleMat);
+    pole.position.y = 1.89;
+    grp.add(pole);
+
+    // Green backing board
+    const boardMat = new THREE.MeshStandardMaterial({
+      color: 0x005a00, emissive: 0x00cc44, emissiveIntensity: 0.5,
+      metalness: 0.1, roughness: 0.75,
+    });
+    const board = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.72, 0.12), boardMat);
+    board.position.y = 4.14;
+    grp.add(board);
+
+    // Canvas: white text + border on green background
+    const canvas = document.createElement('canvas');
+    canvas.width = 512; canvas.height = 140;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#005a00';
+    ctx.fillRect(0, 0, 512, 140);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(6, 6, 500, 128);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 60px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, 256, 70);
+    const tex = new THREE.CanvasTexture(canvas);
+
+    // Front face with canvas
+    const faceMat = new THREE.MeshBasicMaterial({ map: tex });
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.72), faceMat);
+    face.position.set(0, 4.14, 0.07);
+    grp.add(face);
+
+    // Back face (solid dark green, no text)
+    const backMat = new THREE.MeshBasicMaterial({ color: 0x003300 });
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.72), backMat);
+    back.position.set(0, 4.14, -0.07);
+    back.rotation.y = Math.PI;
+    grp.add(back);
+
+    // Glow light under sign
+    const pl = new THREE.PointLight(0x00ee44, 0.6, 10);
+    pl.position.set(0, 3.9, 0);
+    grp.add(pl);
+
+    // Pulse animation
+    state.tickers.push((dt, t) => {
+      boardMat.emissiveIntensity = 0.4 + Math.sin(t * 2.0 + x * 0.07) * 0.15;
+      pl.intensity = 0.5 + Math.sin(t * 2.0 + x * 0.07) * 0.2;
+    });
+
+    grp.position.set(x, 0, z);
+    grp.rotation.y = rotY;
+    state.scene.add(grp);
+  }
+
+  // Signs placed on the right-hand side of each road arm as seen from the plaza.
+  // rotY makes the canvas face toward the center (approaching player).
+  makeSign( 7.5, -12, 'ABOUT',      0);             // North road  (−Z), face +Z
+  makeSign( 12, -7.5, 'PROJECTS',   -Math.PI / 2);  // East road   (+X), face −X
+  makeSign(-7.5,  12, 'EXPERIENCE',  Math.PI);       // South road  (+Z), face −Z
+  makeSign(-12,  7.5, 'CONTACT',     Math.PI / 2);  // West road   (−X), face +X
+}
+
+export function buildRoadCoins() {
+  // Returns n evenly-spaced distances from center, with equal margins at both ends.
+  function armSpots(n, start = 14, end = 90) {
+    const step = (end - start) / (n + 1);
+    return Array.from({ length: n }, (_, i) => start + step * (i + 1));
+  }
+
+  // North arm (−Z) — ABOUT
+  const spotsN = armSpots(CONTENT.about.timeline.length);
+  CONTENT.about.timeline.forEach((item, i) => {
+    placeRoadCoin(0, -spotsN[i], 0x00f0ff, item.date, 'about', null);
+  });
+
+  // East arm (+X) — PROJECTS
+  const spotsE = armSpots(CONTENT.projects.length);
+  CONTENT.projects.forEach((proj, i) => {
+    const col = parseInt(proj.color.replace('#', ''), 16);
+    placeRoadCoin(spotsE[i], 0, col, proj.title, 'project', proj);
+  });
+
+  // South arm (+Z) — EXPERIENCE
+  const spotsS = armSpots(CONTENT.experience.blocks.length);
+  CONTENT.experience.blocks.forEach((block, i) => {
+    placeRoadCoin(0, spotsS[i], 0xffae00, block.heading, 'experience', null);
+  });
+
+  // West arm (−X) — SOCIAL
+  const spotsW = armSpots(CONTENT.social.links.length);
+  CONTENT.social.links.forEach((link, i) => {
+    placeRoadCoin(-spotsW[i], 0, 0xff2a8a, link.name, 'social', null);
+  });
 }

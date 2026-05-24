@@ -5,7 +5,7 @@ import { makeSkyGradientTexture } from './builders.js';
 import {
   buildGround, buildStreetlights, buildStreetFurniture, buildRainPuddles, buildAirDrones,
   buildAboutDistrict, buildProjectsDistrict, buildExperienceDistrict, buildSocialDistrict,
-  buildCentralPlaza, buildParticles, buildSkyStars, buildSun,
+  buildCentralPlaza, buildParticles, buildSkyStars, buildSun, buildRoadCoins, buildDirectionSigns,
 } from './world.js';
 import { buildCharacter } from './player.js';
 import { setupKeyboard, readKeyboardInput, setupMouse, setupTouch, lockPointer } from './controls.js';
@@ -106,6 +106,8 @@ function boot() {
   buildSun();
   buildParticles();
   buildAirDrones();
+  buildDirectionSigns();
+  buildRoadCoins();
   buildCharacter();
 
   // Spawn at central plaza, facing north
