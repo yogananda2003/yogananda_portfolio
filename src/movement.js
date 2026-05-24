@@ -51,8 +51,8 @@ export function updateMovement(dt) {
   tmpForward.set(Math.sin(state.cameraYaw), 0, Math.cos(state.cameraYaw));
   tmpRight.set(Math.sin(state.cameraYaw + Math.PI / 2), 0, Math.cos(state.cameraYaw + Math.PI / 2));
 
-  let moveX = (-tmpForward.x * input.forward) + (-tmpRight.x * input.right);
-  let moveZ = (-tmpForward.z * input.forward) + (-tmpRight.z * input.right);
+  let moveX = (-tmpForward.x * input.forward) + (tmpRight.x * input.right);
+  let moveZ = (-tmpForward.z * input.forward) + (tmpRight.z * input.right);
 
   const len = Math.hypot(moveX, moveZ);
   const moving = len > 0.01;
