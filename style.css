@@ -500,6 +500,58 @@ canvas { display: block; cursor: none; }
 }
 @keyframes fillBar { to { width: var(--w); } }
 
+/* ── About: interest tags ── */
+.interest-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.interest-tag {
+  padding: 5px 13px;
+  background: rgba(0, 240, 255, 0.06);
+  border: 1px solid rgba(0, 240, 255, 0.22);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: #c0d4ee;
+  letter-spacing: 0.5px;
+}
+
+/* ── About: certification cards ── */
+.cert-card {
+  padding: 16px 20px;
+  background: rgba(0, 240, 255, 0.03);
+  border: 1px solid rgba(0, 240, 255, 0.14);
+  border-left: 3px solid var(--accent, var(--neon-cyan));
+  margin-bottom: 12px;
+}
+.cert-card:last-child { margin-bottom: 0; }
+.cert-issuer {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--accent, var(--neon-cyan));
+  letter-spacing: 2px;
+  margin-bottom: 5px;
+  text-transform: uppercase;
+}
+.cert-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  line-height: 1.35;
+  margin-bottom: 6px;
+}
+.cert-focus {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: #6a7e9a;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+.cert-desc {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 13px;
+  color: #a8bcd4;
+  line-height: 1.55;
+}
+
 /* ============ TOUCH ============ */
 #touch-controls {
   position: fixed; inset: 0; pointer-events: none;

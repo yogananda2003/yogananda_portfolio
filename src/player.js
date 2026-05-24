@@ -3,130 +3,316 @@ import { state } from './state.js';
 import { SETTINGS } from './settings.js';
 
 /* ──────────────────────────────────────────────────────────────────────
-   CHARACTER MESH
-   Simple low-poly humanoid with a cyan visor. Procedural — no model files.
+   CHARACTER MESH — Premium AI Android
+   Slim titanium-steel humanoid. Elegant, intelligent, precise.
+   Steel palette: titanium silver / gunmetal / ice-blue glow.
    ────────────────────────────────────────────────────────────────────── */
 
 export function buildCharacter() {
   const grp = new THREE.Group();
 
-  // Materials — bright enough to read clearly under scene lighting
-  const plateMat  = new THREE.MeshStandardMaterial({ color: 0x3a7bd5, metalness: 0.45, roughness: 0.45 }); // vivid blue armor
-  const frameMat  = new THREE.MeshStandardMaterial({ color: 0x2e3248, metalness: 0.5,  roughness: 0.5  }); // dark navy frame
-  const jointMat  = new THREE.MeshStandardMaterial({ color: 0xa8bfd0, metalness: 0.65, roughness: 0.3  }); // bright silver joints
-  const accentMat = new THREE.MeshStandardMaterial({ color: 0x00aaaa, metalness: 0.4,  roughness: 0.5  }); // vivid teal accents
-  const visorMat  = new THREE.MeshBasicMaterial({ color: 0x00f0ff });
-  const glowMat   = new THREE.MeshBasicMaterial({ color: 0x00f0ff, transparent: true, opacity: 0.75 });
+  // ── Steel Palette ──
+  const titaniumMat  = new THREE.MeshStandardMaterial({ color: 0xbfc5cc, metalness: 0.70, roughness: 0.22 });
+  const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x7a8188, metalness: 0.75, roughness: 0.28 });
+  const gunmetalMat  = new THREE.MeshStandardMaterial({ color: 0x4f5964, metalness: 0.80, roughness: 0.30 });
+  const chromeMat    = new THREE.MeshStandardMaterial({ color: 0xe6e9ed, metalness: 0.92, roughness: 0.08 });
+  const glowBlueMat  = new THREE.MeshStandardMaterial({ color: 0x79c7ff, emissive: 0x79c7ff, emissiveIntensity: 1.2, metalness: 0, roughness: 0.1 });
+  const coreWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf4f9ff, emissive: 0xd4eeff, emissiveIntensity: 1.5, metalness: 0, roughness: 0.1 });
+  const eyeMat       = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x79c7ff, emissiveIntensity: 1.8, metalness: 0, roughness: 0.1 });
+  const sensorMat    = new THREE.MeshStandardMaterial({ color: 0xf4f9ff, emissive: 0xaadeff, emissiveIntensity: 2.2, metalness: 0, roughness: 0.05 });
+  const glassMat     = new THREE.MeshStandardMaterial({ color: 0x79c7ff, emissive: 0x79c7ff, emissiveIntensity: 0.4, transparent: true, opacity: 0.55, metalness: 0, roughness: 0 });
+  // Lighter silver for back panels — brighter than titaniumMat, subtle glow
+  const backPlateMat = new THREE.MeshStandardMaterial({ color: 0xcfd6de, emissive: 0x79c7ff, emissiveIntensity: 0.35, metalness: 0.65, roughness: 0.18 });
 
-  // ── HEAD — flat box (frame color) ──
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.38, 0.40), frameMat);
-  head.position.y = 2.3;
-  grp.add(head);
+  // ── HEAD (wider + deeper) ──
+  const helmet = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.46), titaniumMat);
+  helmet.position.y = 2.32;
+  grp.add(helmet);
 
-  // Visor — wide cyan sensor strip
-  const visor = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.09, 0.05), visorMat);
-  visor.position.set(0, 2.33, 0.22);
-  grp.add(visor);
+  // Jaw / chin plate
+  const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.13, 0.44), darkSteelMat);
+  jaw.position.set(0, 2.10, 0.02);
+  grp.add(jaw);
 
-  // Ear studs (teal accent)
-  for (const sx of [-1, 1]) {
-    const stud = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.08, 0.06), accentMat);
-    stud.position.set(sx * 0.25, 2.3, 0.0);
-    grp.add(stud);
+  // Forehead strip panel (face front at z=0.23 → strip at z=0.25)
+  const foreStrip = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.06, 0.04), gunmetalMat);
+  foreStrip.position.set(0, 2.53, 0.25);
+  grp.add(foreStrip);
+
+  // Forehead scanning sensor
+  const sensor = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), sensorMat);
+  sensor.position.set(0, 2.53, 0.276);
+  grp.add(sensor);
+  const sensorLight = new THREE.PointLight(0xaadeff, 0.7, 1.5);
+  sensorLight.position.set(0, 2.53, 0.5);
+  grp.add(sensorLight);
+
+  // Eyes — thin angled LED strips  /====\  /====/
+  const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.020, 0.040), eyeMat);
+  eyeL.rotation.z = 0.20;
+  eyeL.position.set(-0.10, 2.33, 0.25);
+  grp.add(eyeL);
+
+  const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.020, 0.040), eyeMat);
+  eyeR.rotation.z = -0.20;
+  eyeR.position.set(0.10, 2.33, 0.25);
+  grp.add(eyeR);
+
+  const eyeLight = new THREE.PointLight(0x9dd8ff, 0.9, 2.0);
+  eyeLight.position.set(0, 2.33, 0.5);
+  grp.add(eyeLight);
+
+  // Nose ridge
+  const noseRidge = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.06, 0.04), darkSteelMat);
+  noseRidge.position.set(0, 2.22, 0.25);
+  grp.add(noseRidge);
+
+  // Voice synthesizer slit + waveform bars
+  const mouthSlit = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.018, 0.035), gunmetalMat);
+  mouthSlit.position.set(0, 2.10, 0.24);
+  grp.add(mouthSlit);
+  const waveBars = [];
+  for (let i = -2; i <= 2; i++) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.012, 0.008), glowBlueMat);
+    bar.position.set(i * 0.030, 2.10, 0.250);
+    grp.add(bar);
+    waveBars.push(bar);
   }
 
-  // Antenna (joint pole + cyan tip)
-  const antPole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.025, 0.22, 6), jointMat);
-  antPole.position.set(0.1, 2.54, 0);
-  grp.add(antPole);
-  const antTip = new THREE.Mesh(new THREE.SphereGeometry(0.038, 6, 4), visorMat);
-  antTip.position.set(0.1, 2.67, 0);
-  grp.add(antTip);
-
-  // ── NECK (silver joint) ──
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.2, 8), jointMat);
-  neck.position.y = 2.0;
-  grp.add(neck);
-
-  // ── TORSO (blue armor plate) ──
-  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.68, 0.34), plateMat);
-  torso.position.y = 1.46;
-  grp.add(torso);
-
-  // Chest glow reactor panel
-  const chest = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.15, 0.05), glowMat);
-  chest.position.set(0, 1.54, 0.2);
-  grp.add(chest);
-
-  // Shoulder pads (teal accent)
+  // Temple side panels + vertical accent lines
   for (const sx of [-1, 1]) {
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.15, 0.30), accentMat);
-    pad.position.set(sx * 0.36, 1.72, 0);
-    grp.add(pad);
+    const temple = new THREE.Mesh(new THREE.BoxGeometry(0.040, 0.28, 0.38), darkSteelMat);
+    temple.position.set(sx * 0.25, 2.30, 0.04);
+    grp.add(temple);
+    const templeAccent = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.20, 0.040), glowBlueMat);
+    templeAccent.position.set(sx * 0.269, 2.30, 0.17);
+    grp.add(templeAccent);
   }
 
-  // ── HIPS (dark frame) ──
-  const hips = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.18, 0.30), frameMat);
-  hips.position.y = 1.0;
+  // Helmet crown ridge — chrome highlight
+  const crownRidge = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.045, 0.40), chromeMat);
+  crownRidge.position.set(0, 2.57, 0);
+  grp.add(crownRidge);
+
+  // ── NECK — stacked mechanical rings ──
+  [[1.94, 0.070, 0.072], [1.87, 0.074, 0.076], [1.80, 0.078, 0.080]].forEach(([y, rTop, rBot]) => {
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(rTop, rBot, 0.052, 12), darkSteelMat);
+    ring.position.y = y;
+    grp.add(ring);
+  });
+  const neckGlow = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.22, 8), glowBlueMat);
+  neckGlow.position.y = 1.87;
+  grp.add(neckGlow);
+
+  // ── TORSO — tapered for slim waist ──
+  // upper chest: 0.58w × 0.36d → front face z=+0.18, back face z=-0.18
+  const upperChest = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.34, 0.36), titaniumMat);
+  upperChest.position.y = 1.55;
+  grp.add(upperChest);
+
+  const lowerTorso = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.26, 0.33), darkSteelMat);
+  lowerTorso.position.y = 1.25;
+  grp.add(lowerTorso);
+
+  const waist = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.11, 0.28), gunmetalMat);
+  waist.position.y = 1.06;
+  grp.add(waist);
+
+  // Chest center glass strip
+  const glassStrip = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.30, 0.032), glassMat);
+  glassStrip.position.set(0, 1.55, 0.188);
+  grp.add(glassStrip);
+
+  // Chest side panel plates + edge glow
+  for (const sx of [-1, 1]) {
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.24, 0.028), gunmetalMat);
+    panel.position.set(sx * 0.195, 1.60, 0.180);
+    grp.add(panel);
+    const panelEdge = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.20, 0.012), glowBlueMat);
+    panelEdge.position.set(sx * (0.195 + 0.088), 1.60, 0.180);
+    grp.add(panelEdge);
+  }
+
+  // ── AI POWER CORE ──
+  const reactorHousing = new THREE.Mesh(new THREE.TorusGeometry(0.110, 0.022, 8, 24), darkSteelMat);
+  reactorHousing.position.set(0, 1.58, 0.190);
+  grp.add(reactorHousing);
+
+  const reactorRing = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.013, 6, 20), glowBlueMat);
+  reactorRing.position.set(0, 1.58, 0.193);
+  grp.add(reactorRing);
+
+  const reactorCore = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.022, 16), coreWhiteMat);
+  reactorCore.rotation.x = Math.PI / 2;
+  reactorCore.position.set(0, 1.58, 0.197);
+  grp.add(reactorCore);
+
+  const reactorLight = new THREE.PointLight(0xaadeff, 1.5, 4.5);
+  reactorLight.position.set(0, 1.58, 0.46);
+  grp.add(reactorLight);
+
+  // ── BACK PANELS — lighter silver + ice-blue glow ──
+  // Upper back wing panels (L/R)
+  for (const sx of [-1, 1]) {
+    const backWing = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.26, 0.028), backPlateMat);
+    backWing.position.set(sx * 0.15, 1.56, -0.196);
+    grp.add(backWing);
+  }
+  // Spine column covering upper + lower torso
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.52, 0.028), backPlateMat);
+  spine.position.set(0, 1.38, -0.193);
+  grp.add(spine);
+  // Spine glow strip (narrow, brighter)
+  const spineGlowStrip = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.44, 0.014), glowBlueMat);
+  spineGlowStrip.position.set(0, 1.38, -0.202);
+  grp.add(spineGlowStrip);
+  // Back ambient PointLight — soft ice-blue halo
+  const backLight = new THREE.PointLight(0x9dd8ff, 0.7, 3.8);
+  backLight.position.set(0, 1.50, -0.65);
+  grp.add(backLight);
+
+  // ── SHOULDERS — layered titanium plates ──
+  for (const sx of [-1, 1]) {
+    const shoulderMain = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.15, 0.36), titaniumMat);
+    shoulderMain.position.set(sx * 0.39, 1.72, 0);
+    grp.add(shoulderMain);
+    const shoulderTop = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.038, 0.32), chromeMat);
+    shoulderTop.position.set(sx * 0.39, 1.804, 0);
+    grp.add(shoulderTop);
+    const shoulderGlow = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.015, 0.26), glowBlueMat);
+    shoulderGlow.position.set(sx * 0.39, 1.63, 0.01);
+    grp.add(shoulderGlow);
+  }
+
+  // ── HIPS ──
+  const hips = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.14, 0.30), darkSteelMat);
+  hips.position.y = 0.95;
   grp.add(hips);
+  const hipGlow = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.020, 0.32), glowBlueMat);
+  hipGlow.position.y = 1.02;
+  grp.add(hipGlow);
 
-  // ── LEGS — box segments, pivot at hip socket ──
+  // ── LEGS ──
   const legL = new THREE.Group();
 
-  const upperLegL = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.3, 0.17), plateMat);
-  upperLegL.position.y = -0.17;
+  const upperLegL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.28, 0.18), titaniumMat);
+  upperLegL.position.y = -0.16;
   legL.add(upperLegL);
 
-  const kneeL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.16), jointMat);
-  kneeL.position.y = -0.37;
-  legL.add(kneeL);
+  const kneeRingL = new THREE.Mesh(new THREE.CylinderGeometry(0.090, 0.090, 0.068, 12), darkSteelMat);
+  kneeRingL.position.y = -0.36;
+  legL.add(kneeRingL);
+  const kneeFacetL = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.022, 10), glowBlueMat);
+  kneeFacetL.rotation.x = Math.PI / 2;
+  kneeFacetL.position.set(0, -0.36, 0.105);
+  legL.add(kneeFacetL);
 
-  const lowerLegL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.26, 0.14), frameMat);
-  lowerLegL.position.y = -0.58;
+  const lowerLegL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, 0.16), darkSteelMat);
+  lowerLegL.position.y = -0.56;
   legL.add(lowerLegL);
+  const legStripL = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.16, 0.162), glowBlueMat);
+  legStripL.position.set(0, -0.56, 0.081);
+  legL.add(legStripL);
 
-  const footL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.09, 0.32), frameMat);
-  footL.position.set(0, -0.80, 0.05);
+  const footL = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.07, 0.33), gunmetalMat);
+  footL.position.set(0, -0.77, 0.04);
   legL.add(footL);
+  const footAccentL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.022, 0.045), glowBlueMat);
+  footAccentL.position.set(0, -0.74, 0.21);
+  legL.add(footAccentL);
 
-  legL.position.set(-0.17, 1.06, 0);
+  legL.position.set(-0.175, 1.04, 0);
   grp.add(legL);
 
   const legR = legL.clone();
-  legR.position.x = 0.17;
+  legR.position.x = 0.175;
   grp.add(legR);
 
-  // ── ARMS — box segments, pivot at shoulder socket ──
+  // ── ARMS ──
   const armL = new THREE.Group();
 
-  const shoulderL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.18), jointMat);
-  shoulderL.position.y = -0.05;
-  armL.add(shoulderL);
+  const shoulderBallL = new THREE.Mesh(new THREE.SphereGeometry(0.092, 10, 8), darkSteelMat);
+  shoulderBallL.position.y = -0.04;
+  armL.add(shoulderBallL);
 
-  const upperArmL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.26, 0.14), plateMat);
-  upperArmL.position.y = -0.24;
+  const upperArmL = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.24, 0.15), titaniumMat);
+  upperArmL.position.y = -0.22;
   armL.add(upperArmL);
 
-  const elbowL = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.1, 0.13), jointMat);
-  elbowL.position.y = -0.42;
+  // Elbow joint — outer ring + inner glow ring
+  const elbowL = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.016, 6, 14), darkSteelMat);
+  elbowL.position.y = -0.40;
   armL.add(elbowL);
+  const elbowGlowL = new THREE.Mesh(new THREE.TorusGeometry(0.062, 0.010, 6, 12), glowBlueMat);
+  elbowGlowL.position.y = -0.40;
+  armL.add(elbowGlowL);
 
-  const lowerArmL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 0.12), accentMat);
-  lowerArmL.position.y = -0.62;
-  armL.add(lowerArmL);
+  // Forearm with LED strip
+  const forearmL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.14), darkSteelMat);
+  forearmL.position.y = -0.59;
+  armL.add(forearmL);
+  const forearmLedL = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.14, 0.144), glowBlueMat);
+  forearmLedL.position.set(0, -0.59, 0.072);
+  armL.add(forearmLedL);
 
-  const handL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.13, 0.10), frameMat);
-  handL.position.set(0, -0.81, 0);
+  // Wrist precision ring
+  const wristL = new THREE.Mesh(new THREE.CylinderGeometry(0.063, 0.070, 0.052, 10), gunmetalMat);
+  wristL.position.y = -0.75;
+  armL.add(wristL);
+
+  // Hand + palm glow core
+  const handL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.10, 0.11), titaniumMat);
+  handL.position.set(0, -0.84, 0);
   armL.add(handL);
+  const palmGlowL = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), coreWhiteMat);
+  palmGlowL.position.set(0, -0.900, 0);
+  armL.add(palmGlowL);
 
-  armL.position.set(-0.40, 1.74, 0);
+  armL.position.set(-0.42, 1.74, 0);
   grp.add(armL);
 
   const armR = armL.clone();
-  armR.position.x = 0.40;
+  armR.position.x = 0.42;
   grp.add(armR);
 
-  grp.userData = { legL, legR, armL, armR, head };
+  // Ambient fill — cool steel-blue
+  const fillLight = new THREE.PointLight(0x6ab8e8, 0.35, 7);
+  fillLight.position.set(0, 1.5, 0.6);
+  grp.add(fillLight);
+
+  // ── PULSING ANIMATIONS ──
+  state.tickers.push((dt, t) => {
+    const pulse     = Math.sin(t * 2.2);
+    const fastPulse = Math.sin(t * 3.4);
+    const slowPulse = Math.sin(t * 1.6);
+
+    // Reactor: breathe + ring rotation
+    reactorLight.intensity         = 1.4 + pulse * 0.5;
+    coreWhiteMat.emissiveIntensity = 1.4 + pulse * 0.4;
+    reactorRing.rotation.z        += dt * 0.8;
+
+    // Ice-blue glow breathing
+    glowBlueMat.emissiveIntensity = 0.9 + slowPulse * 0.3;
+
+    // Eye breathing
+    eyeMat.emissiveIntensity = 1.6 + slowPulse * 0.55;
+    eyeLight.intensity       = 0.8 + slowPulse * 0.3;
+
+    // Forehead sensor fast pulse
+    sensorMat.emissiveIntensity = 1.8 + fastPulse * 0.9;
+    sensorLight.intensity       = 0.6 + fastPulse * 0.35;
+
+    // Back panel glow pulse — slightly offset phase from front
+    backPlateMat.emissiveIntensity = 0.28 + Math.sin(t * 2.0 + 1.2) * 0.18;
+    backLight.intensity            = 0.65 + Math.sin(t * 2.0 + 1.2) * 0.28;
+
+    // Voice waveform idle animation
+    waveBars.forEach((bar, i) => {
+      bar.scale.y = 0.7 + Math.sin(t * 5.0 + i * 1.3) * 0.5;
+    });
+  });
+
+  grp.userData = { legL, legR, armL, armR, head: helmet };
   state.scene.add(grp);
   state.player.mesh = grp;
 }

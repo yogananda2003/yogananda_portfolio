@@ -657,10 +657,10 @@ export function buildRoadCoins() {
     return Array.from({ length: n }, (_, i) => start + step * (i + 1));
   }
 
-  // North arm (−Z) — ABOUT
-  const spotsN = armSpots(CONTENT.about.timeline.length);
-  CONTENT.about.timeline.forEach((item, i) => {
-    placeRoadCoin(0, -spotsN[i], 0x00f0ff, item.date, 'about', null);
+  // North arm (−Z) — ABOUT (one coin per section: Profile, Skills, Certs)
+  const spotsN = armSpots(CONTENT.about.sections.length);
+  CONTENT.about.sections.forEach((sec, i) => {
+    placeRoadCoin(0, -spotsN[i], 0x00f0ff, sec.label, 'about', { section: sec.id });
   });
 
   // East arm (+X) — PROJECTS
@@ -676,9 +676,10 @@ export function buildRoadCoins() {
     placeRoadCoin(0, spotsS[i], 0xffae00, block.heading, 'experience', null);
   });
 
-  // West arm (−X) — SOCIAL
+  // West arm (−X) — CONTACT (each coin navigates directly to the link)
   const spotsW = armSpots(CONTENT.social.links.length);
   CONTENT.social.links.forEach((link, i) => {
-    placeRoadCoin(-spotsW[i], 0, 0xff2a8a, link.name, 'social', null);
+    const col = parseInt(link.coinColor.replace('#', ''), 16);
+    placeRoadCoin(-spotsW[i], 0, col, link.name, 'link', { url: link.url, name: link.name });
   });
 }
